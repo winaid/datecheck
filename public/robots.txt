@@ -5,4 +5,4 @@ Disallow: /report/
 Disallow: /my
 Disallow: /admin
 
-Sitemap: https://datecheck.vercel.app/sitemap.xml
+Sitemap: https://datecheck.co.kr/sitemap.xml

@@ -2,7 +2,7 @@
 // 카드 규칙(플레이북): 이름 16자 이하·가운뎃점/괄호 없음, 페이지마다 사진 다름, 한 페이지 목록 하나·6개.
 // 고치면 `node scripts/build-guides.mjs` 로 public/guide/*.html·sitemap·홈 가이드 칸을 다시 만든다.
 
-export const SITE = (process.env.SITE_URL || 'https://datecheck.vercel.app').replace(/\/$/, '');
+export const SITE = (process.env.SITE_URL || 'https://datecheck.co.kr').replace(/\/$/, '');
 
 export const GUIDES = [
   {

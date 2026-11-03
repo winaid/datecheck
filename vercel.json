@@ -3,6 +3,19 @@
   "framework": null,
   "outputDirectory": "public",
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "datecheck.vercel.app"
+        }
+      ],
+      "destination": "https://datecheck.co.kr/:path*",
+      "permanent": true
+    }
+  ],
   "regions": [
     "icn1"
   ],

@@ -1,5 +1,5 @@
 // 가이드 7쪽 + 이용약관·개인정보 처리방침 + 사이트맵 + robots + 홈 머리말(검색·공유 정보)·홈 가이드 칸을 content/guides.mjs·legal.mjs 에서 만든다.
-// 실행: node scripts/build-guides.mjs   (SITE_URL 로 주소를 바꿀 수 있다 — 기본 https://datecheck.vercel.app)
+// 실행: node scripts/build-guides.mjs   (SITE_URL 로 주소를 바꿀 수 있다 — 기본 https://datecheck.co.kr)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
