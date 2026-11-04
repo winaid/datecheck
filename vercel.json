@@ -5,6 +5,17 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "datecheck.vercel.app"
+        }
+      ],
+      "destination": "https://datecheck.co.kr/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
