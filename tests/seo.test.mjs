@@ -67,3 +67,37 @@ test('홈: canonical 끝 / · 공유 이미지 · 파비콘 · 로고 · 사이�
   const robots = read('robots.txt');
   assert.ok(robots.includes(`Sitemap: ${SITE}/sitemap.xml`) && robots.includes('Disallow: /report/'));
 });
+
+// 2026-11-23 글 가이드·가이드 모음·llms.txt·rss
+test('글 가이드: 카드 목록 하나·6개(카드 가이드)·canonical·FAQ 화면=구조화·근거 링크·사이트맵', async () => {
+  const { ARTICLES } = await import('../content/articles.mjs');
+  const sm = read('sitemap.xml');
+  for (const a of ARTICLES) {
+    const html = read(`guide/${a.slug}.html`);
+    const lists = nodes(ldOf(html)).filter((n) => n['@type'] === 'ItemList');
+    assert.equal(lists.length, 1, `${a.slug}: ItemList ${lists.length}개`);
+    assert.equal(lists[0].itemListElement.length, 6, `${a.slug}: 카드 6장`);
+    for (const it of lists[0].itemListElement) assert.ok(fs.existsSync(path.join(PUB, it.image.replace(SITE, ''))), `${a.slug}: 사진 ${it.image}`);
+    assert.ok(html.includes(`<link rel="canonical" href="${SITE}/guide/${a.slug}">`), `${a.slug}: canonical`);
+    const faq = nodes(ldOf(html)).find((n) => n['@type'] === 'FAQPage');
+    assert.equal(faq.mainEntity.length, a.faq.length);
+    assert.equal((html.match(/class="g-qa"/g) || []).length, a.faq.length, `${a.slug}: 화면 FAQ 수`);
+    for (const s of a.sources) assert.ok(html.includes(`href="${s.url.replace(/&/g, '&amp;')}"`), `${a.slug}: 근거 링크 ${s.url}`);
+    assert.ok(sm.includes(`<loc>${SITE}/guide/${a.slug}</loc>`), `${a.slug}: 사이트맵`);
+  }
+});
+
+test('가이드 모음 /guide · llms.txt · rss.xml 에 모든 가이드', async () => {
+  const { ARTICLES } = await import('../content/articles.mjs');
+  const hub = read('guide.html');
+  const llms = read('llms.txt');
+  const rss = read('rss.xml');
+  assert.ok(hub.includes(`<link rel="canonical" href="${SITE}/guide">`));
+  assert.ok(read('sitemap.xml').includes(`<loc>${SITE}/guide</loc>`));
+  for (const g of [...GUIDES, ...ARTICLES]) {
+    assert.ok(hub.includes(`href="/guide/${g.slug}"`), `모음: ${g.slug}`);
+    assert.ok(llms.includes(`${SITE}/guide/${g.slug}`), `llms: ${g.slug}`);
+    assert.ok(rss.includes(`<link>${SITE}/guide/${g.slug}</link>`), `rss: ${g.slug}`);
+  }
+  assert.ok(!llms.includes('/report/'), 'llms.txt 에 robots 로 막은 주소 없음');
+});
