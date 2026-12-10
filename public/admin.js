@@ -24,7 +24,6 @@ function logoMark() {
   return s;
 }
 const root = $('#admin');
-const KEY = 'dc-admin-key';
 const won = (n) => (n == null ? '—' : `${Math.round(n).toLocaleString('ko-KR')}원`);
 const pct = (r) => (r == null ? '—' : `${(r * 100).toFixed(r < 0.1 ? 1 : 0)}%`);
 const num = (n) => (n || 0).toLocaleString('ko-KR');
@@ -76,37 +75,60 @@ function memberCard(list) {
       body)));
 }
 
+// 관리 화면 위쪽 전환 단추 — 가이드 관리 화면(components/AdminTabs)과 같다(2026-12-10 통일)
+function tabs(at) {
+  return h('nav', { class: 'adm-seg', 'aria-label': '관리 화면 바꾸기' },
+    h('a', { href: '/admin', class: at === 'reports' ? 'is-on' : '', 'aria-current': at === 'reports' ? 'page' : null }, '현황·문의'),
+    h('a', { href: '/admin/stats', class: at === 'stats' ? 'is-on' : '', 'aria-current': at === 'stats' ? 'page' : null }, '방문 통계'));
+}
+async function logout() {
+  await fetch('/api/admin/logout', { method: 'POST' }).catch(() => null);
+  login();
+}
+
+// 로그인 — 가이드 관리 화면과 같은 한가운데 상자. 키는 서버가 확인하고 로그인 쿠키(12시간)를 준다 — 브라우저에 키를 두지 않는다(2026-12-10)
 function login(msg) {
-  const inp = h('input', { class: 'inp', type: 'password', placeholder: '관리자 키', autocomplete: 'current-password' });
-  const err = h('p', { class: 'err-msg' }, msg || '');
-  const go = () => { sessionStorage.setItem(KEY, inp.value.trim()); load(); };
-  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
-  root.replaceChildren(h('div', { class: 'login' }, h('div', { class: 'card' },
-    h('span', { class: 'logo' }, logoMark(), h('span', { class: 'logo-a' }, 'DATE'), h('span', { class: 'logo-b' }, 'CHECK')),
-    h('h2', { style: 'margin-bottom:6px' }, '관리자'),
-    h('p', { class: 'desc' }, '서버 .env.local 의 ADMIN_KEY 를 넣어 주세요.'),
-    h('div', { class: 'fld' }, inp), err,
-    h('button', { class: 'btn btn-navy', type: 'button', style: 'width:100%', onclick: go }, '들어가기'))));
+  const inp = h('input', { type: 'password', name: 'key', required: true, autocomplete: 'current-password' });
+  const err = h('p', { class: 'rf-err', role: 'alert' }, msg || '');
+  const btn = h('button', { class: 'btn--primary', type: 'submit' }, '들어가기');
+  const go = async (e) => {
+    e.preventDefault();
+    if (!inp.value.trim()) return;
+    btn.disabled = true;
+    btn.textContent = '확인 중…';
+    let r = null;
+    try {
+      r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: inp.value.trim() }) });
+    } catch { /* 아래에서 알린다 */ }
+    if (r && r.ok) return load();
+    const j = r ? await r.json().catch(() => ({})) : {};
+    login(j.error || '서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 들어가 주세요.');
+  };
+  root.replaceChildren(h('section', { class: 'section admin admin-gate' }, h('div', { class: 'wrap' },
+    h('form', { class: 'admin-login', onsubmit: go },
+      h('h1', {}, '관리자'),
+      h('p', {}, 'DATE CHECK 현황·문의와 방문 통계를 봅니다.'),
+      h('label', { class: 'rf-field' }, h('span', {}, '관리자 키'), inp),
+      msg ? err : null,
+      btn))));
   inp.focus();
 }
 
 async function load() {
-  const key = sessionStorage.getItem(KEY);
-  if (!key) return login();
-  // 연결이 끊기거나 서버 오류면 키는 지우지 않고 이유만 알린다(2026-10-26)
+  // 연결이 끊기거나 서버 오류면 이유만 알린다(2026-10-26)
   let r;
   try {
-    r = await fetch('/api/admin/stats', { headers: { 'x-admin-key': key } });
+    r = await fetch('/api/admin/stats');
   } catch {
     return login('서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 들어가 주세요.');
   }
-  if (r.status === 401) { sessionStorage.removeItem(KEY); return login('관리자 키가 맞지 않습니다. 다시 입력해 주세요.'); }
+  if (r.status === 401) return login();
   const j = await r.json().catch(() => null);
   if (!r.ok || !j) return login('통계를 불러오지 못했습니다. 잠시 뒤 다시 들어가 주세요.');
-  render(j, key);
+  render(j);
 }
 
-function render(s, key) {
+function render(s) {
   const k = s.kpi;
   const m = s.members; // 데이터베이스 숫자(회원·가입·조회) — 없으면 함수 집계만
   const today = s.today.events || {};
@@ -137,7 +159,7 @@ function render(s, key) {
         // 저장이 안 되면 체크를 되돌리고 알린다
         onchange: (e) => {
           const box = e.target;
-          fetch('/api/admin/request-done', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': key }, body: JSON.stringify({ id: q.id, done: box.checked }) })
+          fetch('/api/admin/request-done', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: q.id, done: box.checked }) })
             .then((r) => { if (!r.ok) throw new Error(); })
             .catch(() => { box.checked = !box.checked; alert('처리 표시를 저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); });
         },
@@ -147,13 +169,14 @@ function render(s, key) {
   const providers = m?.providers ? Object.entries(m.providers).map(([p, n]) => `${PROVIDER[p] || p} ${num(n)}`).join(' · ') : '데이터베이스 연결 전';
 
   root.replaceChildren(
-    h('header', { class: 'ad-top' }, h('div', { class: 'wrap' },
-      h('a', { class: 'logo', href: '/' }, logoMark(), h('span', { class: 'logo-a' }, 'DATE'), h('span', { class: 'logo-b' }, 'CHECK')),
-      h('small', {}, `관리자 · ${time(s.generatedAt)} 기준`),
-      h('span', { class: 'sp' }),
-      h('button', { class: 'btn btn-glass', type: 'button', onclick: load }, '새로고침'),
-      h('button', { class: 'btn btn-glass', type: 'button', onclick: () => { sessionStorage.removeItem(KEY); login(); } }, '나가기'))),
-    h('main', { class: 'ad-main' }, h('div', { class: 'wrap' },
+    // 머리 — 가이드 관리 화면과 같은 전환 단추·제목·나가기(2026-12-10 통일)
+    h('section', { class: 'section admin' }, h('div', { class: 'wrap' },
+      tabs('reports'),
+      h('div', { class: 'section-head' },
+        h('div', {}, h('h1', { class: 'h-section' }, '현황·문의 관리'), h('p', { class: 'section-desc' }, `${time(s.generatedAt)} 기준 · 회원·조회·문의와 원가를 봅니다.`)),
+        h('div', { style: 'display:flex;gap:8px' },
+          h('button', { class: 'btn--line btn--sm', type: 'button', onclick: load }, '새로고침'),
+          h('button', { class: 'btn--line btn--sm', type: 'button', onclick: logout }, '나가기'))),
       h('p', { class: 'ad-note w' }, '사진과 대화 같은 원본 개인정보는 저장하지 않고, 조회 결과는 암호화돼 있어 관리자도 볼 수 없습니다. 이 화면을 열면 관리자 접근 로그에 남습니다. 원가는 단가 추정치입니다.'),
       m ? null : h('p', { class: 'ad-note ad-warn w' }, '데이터베이스(Supabase)에 연결하지 못해 회원 숫자를 보여 드리지 못했습니다. 아래 숫자는 함수마다 따로 세는 임시 집계입니다.'),
       m && s.storage !== 'database' ? h('p', { class: 'ad-note ad-warn w' }, '방문·퍼널·API 원가 숫자는 이 서버가 켜진 뒤 센 임시 집계입니다(데이터베이스 집계를 읽지 못함).') : null,

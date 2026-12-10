@@ -1,0 +1,137 @@
+/*
+ * 관리 화면 바탕 — 가이드 사이트 globals.css 가 주던 기본 모양(글상자·단추·제목·색)을 관리 화면(.admin) 안에서만 준다(2026-12-10).
+ * 그 위 모양은 가이드들과 같은 admin.css. 색은 이 사이트 색(남색·흰 바탕)에 맞춘다.
+ * ★ 이 사이트 app.css 의 .btn 과 부딪히지 않게 단추는 --line·--primary 붙은 것만 잡는다.
+ */
+.admin {
+  --navy-700: #111d33;
+  --ink: #141a24;
+  --text: #364050;
+  --muted: #687180;
+  --faint: #8b93a0;
+  --line: #e2ddd3;
+  --line-2: #cfc8bb;
+  --bg: #f3f1ec;
+  --card: #ffffff;
+  --teal: #2c4370;
+  --teal-700: #182844;
+  --teal-50: #eef2f8;
+  --teal-100: #d9e1ee;
+  --r-sm: 12px;
+  --shadow-1: 0 1px 2px rgba(20, 26, 36, 0.05);
+  --ease: cubic-bezier(0.22, 0.75, 0.2, 1);
+  color: var(--text);
+}
+.admin.section {
+  padding: 40px 0 80px;
+}
+.admin .section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.admin .h-section {
+  margin: 0;
+  font-size: clamp(26px, 2.8vw, 34px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.admin .section-desc {
+  margin-top: 8px;
+  font-size: 16px;
+  color: var(--muted);
+}
+.admin :is(.btn--line, .btn--primary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 22px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+.admin .btn--primary {
+  background: var(--navy-700);
+  color: #fff;
+}
+.admin .btn--line {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line-2);
+  box-shadow: var(--shadow-1);
+}
+.admin .btn--line:hover {
+  border-color: var(--ink);
+}
+.admin :is(.btn--line, .btn--primary).btn--sm {
+  height: 42px;
+  padding: 0 14px;
+  font-size: 14.5px;
+  border-radius: 10px;
+}
+.admin .rf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.admin .rf-field > span {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.admin .rf-field input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--card);
+  font: inherit;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.admin .rf-field input:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal-50);
+}
+.admin .rf-err {
+  font-size: 14px;
+  font-weight: 600;
+  color: #b42318;
+}
+.admin-gate .btn--primary {
+  width: 100%;
+  margin-top: 4px;
+}
+.admin-gate .btn--primary[disabled] {
+  opacity: 0.7;
+  cursor: progress;
+}
+/* 이 사이트 app.css 의 밑줄 링크·안내 칸 모양이 관리 화면에 새지 않게(가이드 관리 화면과 같게) */
+.admin a {
+  text-decoration: none;
+}
+.admin .adm-seg a,
+.admin .st-chip {
+  text-decoration: none;
+}
+.admin .st-table a:hover {
+  text-decoration: underline;
+}
+.admin .st-note {
+  padding: 0;
+  border: 0;
+  background: none;
+}

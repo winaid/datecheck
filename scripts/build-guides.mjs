@@ -218,6 +218,7 @@ function guidePage(g) {
   ${FOOT}
   <script src="/wrap.js"></script>
   <script src="/guide.js"></script>
+  <script src="/hit.js" defer></script>
 </body>
 </html>
 `;
@@ -309,6 +310,7 @@ function hubPage() {
   ${FOOT}
   <script src="/wrap.js"></script>
   <script src="/guide.js"></script>
+  <script src="/hit.js" defer></script>
 </body>
 </html>
 `;
@@ -350,6 +352,7 @@ function legalPage(l) {
   ${FOOT}
   <script src="/wrap.js"></script>
   <script src="/guide.js"></script>
+  <script src="/hit.js" defer></script>
 </body>
 </html>
 `;

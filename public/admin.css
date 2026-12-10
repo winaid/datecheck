@@ -1,0 +1,502 @@
+/*
+ * 관리 화면 모양 — 덴탈가이드·업종 가이드·동물병원 가이드가 같은 파일을 쓴다(2026-12-10 오너 "관리자 페이지 전부 덴탈가이드랑 통일").
+ * app/admin/layout.tsx 가 불러온다. 색은 사이트마다 globals.css 의 변수(--teal 등)를 따른다.
+ * 로그인·글 목록 바탕 모양까지 여기 다 있다(사이트 globals.css 에는 입력 칸·단추 같은 공용 모양만).
+ */
+/* 관리 화면 바탕 — 로그인·글 목록(예전엔 각 사이트 globals.css 에 있었고 동물병원 가이드엔 없었다) */
+.admin-login {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 360px;
+  margin-top: 28px;
+}
+.admin-empty {
+  font-size: 16px;
+  color: var(--muted);
+}
+.admin-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+}
+.admin-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px;
+}
+.admin-item header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.admin-clinic {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.admin-clinic a {
+  color: var(--teal-700);
+  text-decoration: underline;
+}
+.admin-msg {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.admin-item dl {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr);
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 13.5px;
+}
+.admin-item dt {
+  color: var(--faint);
+}
+.admin-item dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.admin-item form {
+  margin-top: 4px;
+}
+.admin-login .rf-err {
+  font-size: 14px;
+  font-weight: 600;
+  color: #b42318;
+}
+
+/* 방문 통계(/admin/stats, 2026-12-09) */
+.st-tabs {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.st-range {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0 18px;
+}
+.st-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.st-chip.is-on {
+  border-color: var(--navy-700);
+  background: var(--navy-700);
+  color: #fff;
+}
+.st-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+.st-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+.st-kpi > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.st-kpi > b {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.st-kpi > b i {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--line-2);
+}
+.st-kpi > small {
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.st-card {
+  margin-top: 18px;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+.st-card h2 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.st-two {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.st-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 160px;
+}
+.st-bar {
+  position: relative;
+  max-width: 56px;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  min-width: 0;
+}
+.st-bar i {
+  display: block;
+  border-radius: 3px 3px 0 0;
+  background: var(--teal);
+}
+.st-bar em {
+  overflow: hidden;
+  margin-top: 6px;
+  font-size: 10.5px;
+  font-style: normal;
+  color: var(--faint);
+  text-align: center;
+  white-space: nowrap;
+}
+.st-bar:nth-child(even) em {
+  visibility: hidden;
+}
+.st-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.st-table th {
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+}
+.st-table th:last-child,
+.st-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.st-table td {
+  max-width: 0;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--bg);
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-table td.num {
+  width: 72px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.st-note {
+  margin-top: 18px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.st-note code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg);
+  font-size: 12.5px;
+}
+@media (max-width: 860px) {
+  .st-two {
+    grid-template-columns: 1fr;
+  }
+  .st-bar:nth-child(even) em {
+    display: none;
+  }
+}
+
+/* 관리 화면은 푸터를 접는다(2026-12-09 오너 "거의 푸터가 절반이네") — 방문자용 안내가 관리 화면에 필요 없다 */
+body:has(.admin) .footer {
+  display: none;
+}
+body:has(.admin) main {
+  min-height: calc(100vh - 72px);
+}
+/* 로그인 — 화면 한가운데 */
+.admin-gate {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 140px);
+  padding-top: 0;
+}
+.admin-gate .wrap {
+  display: grid;
+  place-items: center;
+}
+.admin-gate .admin-login {
+  width: min(380px, 100%);
+  margin: 0;
+  padding: 32px 30px 30px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(14, 27, 43, 0.04);
+}
+.admin-gate .admin-login h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.admin-gate .admin-login > p {
+  margin: 6px 0 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.admin-gate .btn {
+  width: 100%;
+  justify-content: center;
+}
+.admin-gate .btn[disabled] {
+  opacity: 0.7;
+}
+/* 관리 화면 머리 — 제목과 단추를 한 줄에 */
+.admin .section-head {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.st-table th:last-child {
+  width: 72px;
+  white-space: nowrap;
+}
+
+/* 관리 화면 전환 단추(2026-12-09) — 지금 어디인지 바로 보이게 */
+.adm-seg {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+}
+.adm-seg a,
+.adm-seg span {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.adm-seg a:hover {
+  color: var(--ink);
+}
+.adm-seg a.is-on {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(14, 27, 43, 0.08);
+}
+.adm-seg--ghost {
+  opacity: 0.5;
+}
+/* 불러오는 동안 보여 줄 뼈대 */
+.adm-skel {
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--bg) 25%, #e9eef4 37%, var(--bg) 63%);
+  background-size: 400% 100%;
+  animation: admShine 1.2s ease-in-out infinite;
+}
+.adm-skel--title {
+  width: 220px;
+  height: 30px;
+  margin-bottom: 12px;
+}
+.adm-skel--line {
+  width: min(420px, 80%);
+  height: 16px;
+  margin-bottom: 22px;
+}
+.adm-skel--card {
+  height: 220px;
+}
+@keyframes admShine {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm-skel {
+    animation: none;
+  }
+}
+/* 최근 들어온 사람(2026-12-10 오너) */
+.st-sub {
+  margin-left: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--faint);
+}
+.st-recent td {
+  max-width: none;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.st-recent td:nth-child(2) {
+  max-width: 0;
+  width: 100%;
+  white-space: normal;
+}
+.st-recent td:nth-child(2) a {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+.st-recent td:nth-child(2) a:hover {
+  color: var(--teal-700);
+  text-decoration: underline;
+}
+.st-recent td small {
+  display: block;
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-recent td.num {
+  width: auto;
+  padding-right: 18px;
+  color: var(--text);
+  font-weight: 500;
+  text-align: left;
+}
+.st-recent th:last-child {
+  width: auto;
+  text-align: left;
+}
+
+/* 처리 완료 목록(2026-12-10) */
+.admin-done {
+  margin-top: 34px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.admin-done > summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  list-style: none;
+}
+.admin-done > summary::-webkit-details-marker {
+  display: none;
+}
+.admin-done > summary::before {
+  content: "▸ ";
+  color: var(--line-2);
+}
+.admin-done[open] > summary::before {
+  content: "▾ ";
+}
+.admin-done > summary b {
+  color: var(--ink);
+}
+.admin-done .admin-list {
+  margin-top: 14px;
+}
+.admin-item.is-done {
+  background: var(--bg);
+  opacity: 0.85;
+}
+.st-recent td:nth-child(3) {
+  padding-right: 16px;
+}
+/* 들어온 곳별 사람 수(2026-12-10 오너 "GPT 몇 명인지, 뭐가 몇 명인지") */
+.st-srcs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 4px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-srcs li {
+  display: grid;
+  grid-template-columns: 96px 1fr 52px 36px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--bg);
+  font-size: 14px;
+}
+.st-src-k {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-src-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.st-src-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--teal);
+}
+.st-srcs li.is-ai .st-src-bar i {
+  background: var(--navy-700);
+}
+.st-srcs b {
+  color: var(--ink);
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.st-srcs small {
+  color: var(--faint);
+  font-size: 12.5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
