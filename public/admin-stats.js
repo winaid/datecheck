@@ -18,6 +18,8 @@ function h(tag, attrs = {}, ...kids) {
 const AI = ['챗GPT', '퍼플렉시티', '제미나이', '코파일럿', '클로드'];
 const n = (v) => (v || 0).toLocaleString('ko-KR');
 const stay = (sec) => (!sec ? '-' : sec < 60 ? `${sec}초` : `${Math.floor(sec / 60)}분${sec % 60 ? ` ${sec % 60}초` : ''}`);
+/** 막대 높이 — 아래 글자 자리(22px)를 빼고 비율대로, 0 이어도 바닥 줄은 보이게 */
+const barH = (r) => `max(2px, calc((100% - 22px) * ${Math.max(0, Math.min(1, r)).toFixed(4)}))`;
 const dLabel = (d) => `${Number(d.slice(5, 7))}.${d.slice(8)}`;
 const hm = (iso) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
 const safeDecode = (u) => { try { return decodeURI(u); } catch { return u; } };
@@ -47,9 +49,10 @@ function fail(msg) {
 }
 
 function render(v) {
-  const { days, all, recent, range, isAll } = v;
+  const { days, all, recent, range, isAll, hours } = v;
   const rl = isAll ? '전체' : `${range}일`;
-  const today = days[days.length - 1] || { visits: 0, views: 0 };
+  const today = days[days.length - 1] || { visits: 0, views: 0, avgStay: 0, stayN: 0, mobile: 0, srcs: {} };
+  const yesterday = days.length > 1 ? days[days.length - 2] : null;
   const maxView = Math.max(1, ...days.map((x) => x.views));
   const pcShare = all.views ? Math.round(((all.views - all.mobile) / all.views) * 100) : 0;
   const srcs = Object.entries(all.srcs || {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
@@ -61,6 +64,30 @@ function render(v) {
   const chip = (key, text, on) => h('a', { href: `/admin/stats?d=${key}`, class: `st-chip${on ? ' is-on' : ''}` }, text);
   const kpi = (label, val, small) => h('div', { class: 'st-kpi' }, h('span', {}, label), h('b', {}, val), h('small', {}, small));
   const empty = (t) => h('p', { class: 'admin-empty' }, t);
+  // 오늘 칸(2026-12-10 오너 "오늘 데이터를 맨 위에 보기 좋게, 그래프에 마우스 갖다 대면 숫자") — 기간과 상관없이 늘 오늘
+  const nowK = new Date(Date.now() + 9 * 3600_000);
+  const nowHour = nowK.getUTCHours();
+  const todayLabel = `${nowK.getUTCMonth() + 1}월 ${nowK.getUTCDate()}일 (${'일월화수목금토'[nowK.getUTCDay()]}) · ${String(nowHour).padStart(2, '0')}:${String(nowK.getUTCMinutes()).padStart(2, '0')} 지금까지`;
+  const tSrcs = Object.entries(today.srcs || {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const tMobile = today.views ? Math.round((today.mobile / today.views) * 100) : 0;
+  const hv = hours?.views || Array(24).fill(0);
+  const hvis = hours?.visits || Array(24).fill(0);
+  const hourMax = Math.max(1, ...hv);
+  const yd = (x) => (yesterday ? `어제 ${n(x)}` : '');
+  const tnum = (label, val, small) => h('div', {}, h('span', {}, label), h('b', {}, val), h('small', {}, small));
+  const todayCard = h('div', { class: 'st-today' },
+    h('div', { class: 'st-today-h' }, h('h2', {}, '오늘'), h('span', {}, todayLabel)),
+    h('div', { class: 'st-today-nums' },
+      tnum('방문', n(today.visits), yd(yesterday?.visits)),
+      tnum('쪽 열람', n(today.views), yd(yesterday?.views)),
+      tnum('평균 머문 시간', stay(today.avgStay), `${n(today.stayN)}건 기준`),
+      tnum('휴대폰', `${tMobile}%`, `PC ${today.views ? 100 - tMobile : 0}%`)),
+    h('div', { class: 'st-today-src' }, h('span', {}, '들어온 곳'),
+      tSrcs.length === 0 ? h('em', {}, '아직 없습니다') : tSrcs.map(([k, x]) => h('b', { class: AI.includes(k) ? 'is-ai' : null }, `${k} ${n(x)}명`))),
+    h('div', { class: 'st-hours', role: 'img', 'aria-label': '오늘 시간대별 쪽 열람 수' },
+      hv.map((x, hr) => h('span', { class: `st-bar${hr > nowHour ? ' is-later' : ''}`, tabindex: '0', 'aria-label': `${hr}시 방문 ${hvis[hr]} 열람 ${x}` },
+        h('i', { style: `height:${barH(x / hourMax)}`, 'data-tip': `${hr}시 · 방문 ${hvis[hr]} · 열람 ${x}` }),
+        h('em', {}, hr % 3 === 0 ? `${hr}시` : '')))));
 
   root.replaceChildren(h('section', { class: 'section admin' }, h('div', { class: 'wrap' },
     tabs(),
@@ -68,9 +95,9 @@ function render(v) {
       h('h1', { class: 'h-section' }, '방문 통계'),
       h('p', { class: 'section-desc' }, '사람이 본 것만 셉니다. 검색·AI 수집기와 우리 쪽 접속은 빼고 기록합니다.'))),
     v.ready === false ? h('p', { class: 'rf-err' }, '방문 기록 저장소가 아직 연결되지 않았습니다.') : null,
+    todayCard,
     h('div', { class: 'st-range' }, chip('7', '최근 7일', !isAll && range === 7), chip('30', '최근 30일', !isAll && range === 30), chip('90', '최근 90일', !isAll && range === 90), chip('all', '전체', isAll)),
     h('div', { class: 'st-kpis' },
-      kpi('오늘 방문', n(today.visits), `쪽 열람 ${n(today.views)}`),
       kpi(`${rl} 방문`, n(all.visits), `하루 평균 ${n(Math.round(all.visits / range))}`),
       kpi(`${rl} 쪽 열람`, n(all.views), `방문당 ${all.visits ? (all.views / all.visits).toFixed(1) : '0'}쪽`),
       kpi('평균 머문 시간', stay(all.avgStay), `${n(all.stayN)}건 기준`),
@@ -85,8 +112,8 @@ function render(v) {
     h('div', { class: 'st-card' },
       h('h2', {}, '날짜별 방문'),
       h('div', { class: 'st-bars', role: 'img', 'aria-label': `${isAll ? '전체 기간' : `최근 ${range}일`} 날짜별 쪽 열람 수` },
-        days.map((x) => h('span', { class: 'st-bar', title: `${dLabel(x.date)} · 방문 ${x.visits} · 열람 ${x.views}` },
-          h('i', { style: `height:${Math.max(2, Math.round((x.views / maxView) * 100))}%` }), h('em', {}, dLabel(x.date)))))),
+        days.map((x) => h('span', { class: 'st-bar', tabindex: '0', 'aria-label': `${dLabel(x.date)} 방문 ${x.visits} 열람 ${x.views}` },
+          h('i', { style: `height:${barH(x.views / maxView)}`, 'data-tip': `${dLabel(x.date)} · 방문 ${x.visits} · 열람 ${x.views}` }), h('em', {}, dLabel(x.date)))))),
     h('div', { class: 'st-card' },
       h('h2', {}, '최근 들어온 사람 ', h('span', { class: 'st-sub' }, `${recent.length}건 · 오늘·어제`)),
       recent.length === 0 ? empty('아직 기록이 없습니다.') : h('div', { class: 'tbl-scroll' }, h('table', { class: 'st-table st-recent' },

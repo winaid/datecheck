@@ -500,3 +500,193 @@ body:has(.admin) main {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* 오늘 칸(2026-12-10 오너 "오늘 데이터를 맨 위에 보기 좋게") — 기간과 상관없이 늘 오늘 */
+.st-today {
+  margin: 4px 0 26px;
+  padding: 22px 24px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(14, 27, 43, 0.04);
+}
+.st-today-h {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.st-today-h h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.st-today-h span {
+  font-size: 13.5px;
+  color: var(--faint);
+}
+.st-today-nums {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 16px;
+  border-top: 1px solid var(--bg);
+}
+.st-today-nums > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 18px 12px 0;
+}
+.st-today-nums > div + div {
+  padding-left: 18px;
+  border-left: 1px solid var(--bg);
+}
+.st-today-nums span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.st-today-nums b {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.st-today-nums small {
+  min-height: 18px;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.st-today-src {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 0 4px;
+  border-top: 1px solid var(--bg);
+}
+.st-today-src > span {
+  margin-right: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.st-today-src b {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.st-today-src b.is-ai {
+  background: var(--navy-700);
+  color: #fff;
+}
+.st-today-src em {
+  font-size: 13px;
+  font-style: normal;
+  color: var(--faint);
+}
+/* 오늘 시간대별 막대 — 지나지 않은 시간은 옅게 */
+.st-hours {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 96px;
+  margin-top: 14px;
+}
+.st-hours .st-bar em,
+.st-hours .st-bar:nth-child(even) em {
+  visibility: visible;
+  display: block;
+}
+.st-hours .st-bar.is-later i {
+  background: var(--line);
+}
+
+/* 막대에 마우스를 올리면 숫자(2026-12-10 오너 "그래프에 마우스 갖다 대면 숫자 뜨게") — 칸 전체가 닿는 자리 */
+.st-bar {
+  cursor: default;
+  outline: none;
+}
+.st-bar i {
+  position: relative;
+  transition: filter 0.15s ease;
+}
+.st-bar:hover i,
+.st-bar:focus-visible i {
+  filter: brightness(0.82);
+}
+.st-bar i::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 5;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-style: normal;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transform: translate(-50%, 4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.st-bar:hover i::after,
+.st-bar:focus-visible i::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+/* 양 끝 막대는 말풍선을 안쪽으로 */
+.st-bar:nth-child(-n + 3) i::after {
+  left: 0;
+  transform: translate(0, 4px);
+}
+.st-bar:nth-child(-n + 3):hover i::after,
+.st-bar:nth-child(-n + 3):focus-visible i::after {
+  transform: translate(0, 0);
+}
+.st-bar:nth-last-child(-n + 3) i::after {
+  left: auto;
+  right: 0;
+  transform: translate(0, 4px);
+}
+.st-bar:nth-last-child(-n + 3):hover i::after,
+.st-bar:nth-last-child(-n + 3):focus-visible i::after {
+  transform: translate(0, 0);
+}
+@media (max-width: 760px) {
+  .st-today-nums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-today-nums > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .st-today-nums b {
+    font-size: 28px;
+  }
+}
+/* 막대 아래 글자 자리는 빈 칸이어도 같은 높이 — 막대 바닥이 한 줄에 서게 */
+.st-bar em {
+  flex: none;
+  height: 16px;
+  line-height: 16px;
+}
+.st-hours .st-bar em {
+  display: flex;
+  justify-content: center;
+  overflow: visible;
+  text-overflow: clip;
+}
