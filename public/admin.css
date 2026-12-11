@@ -528,7 +528,7 @@ body:has(.admin) main {
 }
 .st-today-nums {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
   margin-top: 16px;
   border-top: 1px solid var(--bg);
@@ -561,55 +561,6 @@ body:has(.admin) main {
   font-size: 12.5px;
   color: var(--faint);
 }
-.st-today-src {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 12px 0 4px;
-  border-top: 1px solid var(--bg);
-}
-.st-today-src > span {
-  margin-right: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.st-today-src b {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--bg);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-.st-today-src b.is-ai {
-  background: var(--navy-700);
-  color: #fff;
-}
-.st-today-src em {
-  font-size: 13px;
-  font-style: normal;
-  color: var(--faint);
-}
-/* 오늘 시간대별 막대 — 지나지 않은 시간은 옅게 */
-.st-hours {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 96px;
-  margin-top: 14px;
-}
-.st-hours .st-bar em,
-.st-hours .st-bar:nth-child(even) em {
-  visibility: visible;
-  display: block;
-}
-.st-hours .st-bar.is-later i {
-  background: var(--line);
-}
-
 /* 막대에 마우스를 올리면 숫자(2026-12-10 오너 "그래프에 마우스 갖다 대면 숫자 뜨게") — 칸 전체가 닿는 자리 */
 .st-bar {
   cursor: default;
@@ -667,13 +618,6 @@ body:has(.admin) main {
   transform: translate(0, 0);
 }
 @media (max-width: 760px) {
-  .st-today-nums {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .st-today-nums > div:nth-child(3) {
-    padding-left: 0;
-    border-left: 0;
-  }
   .st-today-nums b {
     font-size: 28px;
   }
@@ -684,9 +628,124 @@ body:has(.admin) main {
   height: 16px;
   line-height: 16px;
 }
-.st-hours .st-bar em {
-  display: flex;
-  justify-content: center;
-  overflow: visible;
-  text-overflow: clip;
+
+/* 오늘 들어온 곳 — 한 줄에 하나, 처음 본 쪽까지(2026-12-11 오너 "직접 들어옴은 어디로 · 리스트처럼 한 줄씩") */
+.st-entry {
+  padding-top: 12px;
+  border-top: 1px solid var(--bg);
+}
+.st-entry h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.st-entry ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-entry li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bg);
+}
+.st-entry li:last-child {
+  border-bottom: 0;
+}
+.st-entry li > b {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.st-entry li.is-ai > b::before {
+  content: "AI";
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--navy-700);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 2px;
+}
+.st-entry li > span {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.st-entry li > small {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--faint);
+  word-break: keep-all;
+}
+.st-kpis--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* 처리 안 된 문의가 있으면 빨간 느낌표(2026-12-11 오너) */
+.adm-alert {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: #e5484d;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  font-style: normal;
+  line-height: 1;
+}
+
+/* 관리 화면 머리 — 사진이 없으니 늘 흰 바탕·짙은 글자(맨 위에서 흰 글자가 안 보이던 것) */
+body:has(.admin) .header {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom-color: var(--line);
+}
+body:has(.admin) .header .brand,
+body:has(.admin) .header .nav a {
+  color: var(--ink);
+}
+/* 휴대폰 — 전환 단추를 머리 안(메뉴 자리)으로(2026-12-11 오너 "헤더에 가려질 때가 있는데 헤더에 넣어"). 옮겨 붙이는 일은 components/AdminDock */
+.adm-dock {
+  position: fixed;
+  right: 14px;
+  z-index: 60;
+}
+.adm-dock .adm-seg {
+  margin: 0;
+  background: #fff;
+}
+/* 머리의 메뉴 자리를 비운다 — 사이트마다 머리 모양이 달라 아는 것을 모두 적는다(덴탈·업종 .header .nav / 동물병원 .hd-nav·.hd-menu / aeo 메뉴 단추) */
+body:has(.adm-dock) .header .nav,
+body:has(.adm-dock) .hd .hd-nav,
+body:has(.adm-dock) .hd .hd-menu,
+body:has(.adm-dock) header .brand-name,
+body:has(.adm-dock) header button[aria-expanded] {
+  display: none;
+}
+/* 단추가 머리로 올라간 뒤엔 제목이 머리에 붙지 않게 — 머리가 화면에 떠 있는 사이트(덴탈·업종 .header, aeo)는 머리 높이만큼, 흐름 안에 있는 동물병원(.hd)은 조금만 */
+body:has(.adm-dock):has(header.header) .section.admin,
+body:has(.adm-dock):has(header.fixed) .section.admin {
+  padding-top: 96px;
+}
+body:has(.adm-dock):has(header.hd) .section.admin {
+  padding-top: 28px;
+}
+/* 동물병원 가이드는 제목 묶음 아래 여백이 없어 오늘 칸이 붙는다 */
+body:has(header.hd) .admin .st-today {
+  margin-top: 20px;
+}
+/* 넓은 화면에서 이름과 사람 수가 너무 멀어지지 않게 */
+.st-entry ul {
+  max-width: 720px;
 }

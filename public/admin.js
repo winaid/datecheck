@@ -76,9 +76,11 @@ function memberCard(list) {
 }
 
 // 관리 화면 위쪽 전환 단추 — 가이드 관리 화면(components/AdminTabs)과 같다(2026-12-10 통일)
-function tabs(at) {
+// open = 처리 안 된 삭제요청·문의·신고 수 → 있으면 빨간 느낌표(2026-12-11 오너 "새로운 문의 오면 빨간 느낌표")
+function tabs(at, open = 0) {
   return h('nav', { class: 'adm-seg', 'aria-label': '관리 화면 바꾸기' },
-    h('a', { href: '/admin', class: at === 'reports' ? 'is-on' : '', 'aria-current': at === 'reports' ? 'page' : null }, '현황·문의'),
+    h('a', { href: '/admin', class: at === 'reports' ? 'is-on' : '', 'aria-current': at === 'reports' ? 'page' : null }, '현황·문의',
+      open > 0 ? h('i', { class: 'adm-alert', role: 'img', 'aria-label': `처리 안 된 문의 ${open}건`, title: `처리 안 된 문의 ${open}건` }, '!') : null),
     h('a', { href: '/admin/stats', class: at === 'stats' ? 'is-on' : '', 'aria-current': at === 'stats' ? 'page' : null }, '방문 통계'));
 }
 async function logout() {
@@ -171,7 +173,7 @@ function render(s) {
   root.replaceChildren(
     // 머리 — 가이드 관리 화면과 같은 전환 단추·제목·나가기(2026-12-10 통일)
     h('section', { class: 'section admin' }, h('div', { class: 'wrap' },
-      tabs('reports'),
+      tabs('reports', (s.requests || []).filter((r) => !r.done).length),
       h('div', { class: 'section-head' },
         h('div', {}, h('h1', { class: 'h-section' }, '현황·문의 관리'), h('p', { class: 'section-desc' }, `${time(s.generatedAt)} 기준 · 회원·조회·문의와 원가를 봅니다.`)),
         h('div', { style: 'display:flex;gap:8px' },

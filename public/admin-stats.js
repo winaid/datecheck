@@ -25,9 +25,10 @@ const hm = (iso) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seou
 const safeDecode = (u) => { try { return decodeURI(u); } catch { return u; } };
 const top = (rec, k) => Object.entries(rec || {}).sort((a, b) => b[1] - a[1]).slice(0, k);
 
-function tabs() {
+// open = 처리 안 된 삭제요청·문의·신고 수 → 있으면 빨간 느낌표(2026-12-11 오너)
+function tabs(open = 0) {
   return h('nav', { class: 'adm-seg', 'aria-label': '관리 화면 바꾸기' },
-    h('a', { href: '/admin' }, '현황·문의'),
+    h('a', { href: '/admin' }, '현황·문의', open > 0 ? h('i', { class: 'adm-alert', role: 'img', 'aria-label': `처리 안 된 문의 ${open}건`, title: `처리 안 된 문의 ${open}건` }, '!') : null),
     h('a', { href: '/admin/stats', class: 'is-on', 'aria-current': 'page' }, '방문 통계'));
 }
 
@@ -49,12 +50,11 @@ function fail(msg) {
 }
 
 function render(v) {
-  const { days, all, recent, range, isAll, hours } = v;
+  const { days, all, recent, range, isAll, entries = [] } = v;
   const rl = isAll ? '전체' : `${range}일`;
   const today = days[days.length - 1] || { visits: 0, views: 0, avgStay: 0, stayN: 0, mobile: 0, srcs: {} };
   const yesterday = days.length > 1 ? days[days.length - 2] : null;
-  const maxView = Math.max(1, ...days.map((x) => x.views));
-  const pcShare = all.views ? Math.round(((all.views - all.mobile) / all.views) * 100) : 0;
+  const maxVisit = Math.max(1, ...days.map((x) => x.visits));
   const srcs = Object.entries(all.srcs || {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const gpt = srcs.find(([k]) => k === '챗GPT') || ['챗GPT', 0];
   const rows = [gpt, ...srcs.filter(([k]) => k !== '챗GPT')];
@@ -68,40 +68,32 @@ function render(v) {
   const nowK = new Date(Date.now() + 9 * 3600_000);
   const nowHour = nowK.getUTCHours();
   const todayLabel = `${nowK.getUTCMonth() + 1}월 ${nowK.getUTCDate()}일 (${'일월화수목금토'[nowK.getUTCDay()]}) · ${String(nowHour).padStart(2, '0')}:${String(nowK.getUTCMinutes()).padStart(2, '0')} 지금까지`;
-  const tSrcs = Object.entries(today.srcs || {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const tMobile = today.views ? Math.round((today.mobile / today.views) * 100) : 0;
-  const hv = hours?.views || Array(24).fill(0);
-  const hvis = hours?.visits || Array(24).fill(0);
-  const hourMax = Math.max(1, ...hv);
-  const yd = (x) => (yesterday ? `어제 ${n(x)}` : '');
+  const yd = (x) => (yesterday ? `어제 ${n(x)}명` : '');
+  /** 처음 본 쪽 — 많은 순 3곳 + 나머지 수(쪽 이름은 서버가 붙여 준다) */
+  const firstPages = (pages) => pages.slice(0, 3).map(([p, k]) => `${p}${k > 1 ? ` ${k}` : ''}`).join(' · ') + (pages.length > 3 ? ` 외 ${pages.length - 3}곳` : '');
   const tnum = (label, val, small) => h('div', {}, h('span', {}, label), h('b', {}, val), h('small', {}, small));
   const todayCard = h('div', { class: 'st-today' },
     h('div', { class: 'st-today-h' }, h('h2', {}, '오늘'), h('span', {}, todayLabel)),
+    // 숫자는 방문·평균 머문 시간 둘만(2026-12-11 오너 "방문이랑 평균 머문 시간만 냅두고, 명·초 단위도")
     h('div', { class: 'st-today-nums' },
-      tnum('방문', n(today.visits), yd(yesterday?.visits)),
-      tnum('쪽 열람', n(today.views), yd(yesterday?.views)),
-      tnum('평균 머문 시간', stay(today.avgStay), `${n(today.stayN)}건 기준`),
-      tnum('휴대폰', `${tMobile}%`, `PC ${today.views ? 100 - tMobile : 0}%`)),
-    h('div', { class: 'st-today-src' }, h('span', {}, '들어온 곳'),
-      tSrcs.length === 0 ? h('em', {}, '아직 없습니다') : tSrcs.map(([k, x]) => h('b', { class: AI.includes(k) ? 'is-ai' : null }, `${k} ${n(x)}명`))),
-    h('div', { class: 'st-hours', role: 'img', 'aria-label': '오늘 시간대별 쪽 열람 수' },
-      hv.map((x, hr) => h('span', { class: `st-bar${hr > nowHour ? ' is-later' : ''}`, tabindex: '0', 'aria-label': `${hr}시 방문 ${hvis[hr]} 열람 ${x}` },
-        h('i', { style: `height:${barH(x / hourMax)}`, 'data-tip': `${hr}시 · 방문 ${hvis[hr]} · 열람 ${x}` }),
-        h('em', {}, hr % 3 === 0 ? `${hr}시` : '')))));
+      tnum('방문', `${n(today.visits)}명`, yd(yesterday?.visits)),
+      tnum('평균 머문 시간', stay(today.avgStay), today.stayN ? `${n(today.stayN)}건 기준` : '')),
+    // 들어온 곳 — 한 줄에 하나, 어느 쪽으로 들어왔는지까지(2026-12-11 오너 "직접 들어옴은 어디로 · 시간 그래프 대신 리스트처럼")
+    h('div', { class: 'st-entry' }, h('h3', {}, '들어온 곳'),
+      entries.length === 0 ? h('p', { class: 'admin-empty' }, '아직 없습니다.') : h('ul', {}, entries.map((e) => h('li', { class: AI.includes(e.src) ? 'is-ai' : null },
+        h('b', {}, e.src), h('span', { class: 'num' }, `${n(e.n)}명`), h('small', {}, firstPages(e.pages)))))));
 
   root.replaceChildren(h('section', { class: 'section admin' }, h('div', { class: 'wrap' },
-    tabs(),
+    tabs(v.openReports || 0),
     h('div', { class: 'section-head' }, h('div', {},
       h('h1', { class: 'h-section' }, '방문 통계'),
       h('p', { class: 'section-desc' }, '사람이 본 것만 셉니다. 검색·AI 수집기와 우리 쪽 접속은 빼고 기록합니다.'))),
     v.ready === false ? h('p', { class: 'rf-err' }, '방문 기록 저장소가 아직 연결되지 않았습니다.') : null,
     todayCard,
     h('div', { class: 'st-range' }, chip('7', '최근 7일', !isAll && range === 7), chip('30', '최근 30일', !isAll && range === 30), chip('90', '최근 90일', !isAll && range === 90), chip('all', '전체', isAll)),
-    h('div', { class: 'st-kpis' },
-      kpi(`${rl} 방문`, n(all.visits), `하루 평균 ${n(Math.round(all.visits / range))}`),
-      kpi(`${rl} 쪽 열람`, n(all.views), `방문당 ${all.visits ? (all.views / all.visits).toFixed(1) : '0'}쪽`),
-      kpi('평균 머문 시간', stay(all.avgStay), `${n(all.stayN)}건 기준`),
-      h('div', { class: 'st-kpi' }, h('span', {}, '휴대폰 / PC'), h('b', {}, `${100 - pcShare}% `, h('i', {}, '/'), ` ${pcShare}%`), h('small', {}, '화면 폭 기준'))),
+    h('div', { class: 'st-kpis st-kpis--two' },
+      kpi(`${rl} 방문`, `${n(all.visits)}명`, `하루 평균 ${n(Math.round(all.visits / range))}명`),
+      kpi('평균 머문 시간', stay(all.avgStay), `${n(all.stayN)}건 기준`)),
     h('div', { class: 'st-card' },
       h('h2', {}, '들어온 곳 ', h('span', { class: 'st-sub' }, `${rl} ${n(total)}명 · AI 답변에서 ${n(aiTotal)}명`)),
       h('ul', { class: 'st-srcs' }, rows.map(([k, x]) => h('li', { class: AI.includes(k) ? 'is-ai' : null },
@@ -111,9 +103,9 @@ function render(v) {
         h('small', {}, `${total ? Math.round((x / total) * 100) : 0}%`))))),
     h('div', { class: 'st-card' },
       h('h2', {}, '날짜별 방문'),
-      h('div', { class: 'st-bars', role: 'img', 'aria-label': `${isAll ? '전체 기간' : `최근 ${range}일`} 날짜별 쪽 열람 수` },
-        days.map((x) => h('span', { class: 'st-bar', tabindex: '0', 'aria-label': `${dLabel(x.date)} 방문 ${x.visits} 열람 ${x.views}` },
-          h('i', { style: `height:${barH(x.views / maxView)}`, 'data-tip': `${dLabel(x.date)} · 방문 ${x.visits} · 열람 ${x.views}` }), h('em', {}, dLabel(x.date)))))),
+      h('div', { class: 'st-bars', role: 'img', 'aria-label': `${isAll ? '전체 기간' : `최근 ${range}일`} 날짜별 방문 수` },
+        days.map((x) => h('span', { class: 'st-bar', tabindex: '0', 'aria-label': `${dLabel(x.date)} 방문 ${x.visits}명` },
+          h('i', { style: `height:${barH(x.visits / maxVisit)}`, 'data-tip': `${dLabel(x.date)} · 방문 ${x.visits}명` }), h('em', {}, dLabel(x.date)))))),
     h('div', { class: 'st-card' },
       h('h2', {}, '최근 들어온 사람 ', h('span', { class: 'st-sub' }, `${recent.length}건 · 오늘·어제`)),
       recent.length === 0 ? empty('아직 기록이 없습니다.') : h('div', { class: 'tbl-scroll' }, h('table', { class: 'st-table st-recent' },
