@@ -13,30 +13,32 @@
 }
 .admin-empty {
   font-size: 16px;
-  color: var(--muted);
+  color: var(--text);
 }
 .admin-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 .admin-item {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 20px 22px;
+  gap: 12px;
+  padding: 22px 24px;
+  border-radius: 12px;
 }
 .admin-item header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13.5px;
+  font-size: 14.5px;
   color: var(--muted);
 }
 .admin-clinic {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
+  line-height: 1.45;
   color: var(--ink);
 }
 .admin-clinic a {
@@ -44,20 +46,20 @@
   text-decoration: underline;
 }
 .admin-msg {
-  font-size: 15px;
-  line-height: 1.65;
+  font-size: 16px;
+  line-height: 1.7;
   color: var(--text);
   white-space: pre-wrap;
 }
 .admin-item dl {
   display: grid;
-  grid-template-columns: 5em minmax(0, 1fr);
-  gap: 4px 8px;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  gap: 6px 10px;
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14.5px;
 }
 .admin-item dt {
-  color: var(--faint);
+  color: var(--muted);
 }
 .admin-item dd {
   margin: 0;
@@ -81,18 +83,19 @@
 }
 .st-range {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  margin: 20px 0 18px;
+  margin: 0 0 16px;
 }
 .st-chip {
   display: inline-flex;
   align-items: center;
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--line-2);
   border-radius: 999px;
   background: var(--card);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text);
 }
@@ -103,26 +106,28 @@
 }
 .st-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
 }
 .st-kpi {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 18px 20px;
+  gap: 6px;
+  padding: 22px 26px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--card);
+  box-shadow: 0 1px 2px rgba(14, 27, 43, 0.05);
 }
 .st-kpi > span {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--text);
 }
 .st-kpi > b {
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 800;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -133,33 +138,38 @@
   color: var(--line-2);
 }
 .st-kpi > small {
-  font-size: 12.5px;
-  color: var(--faint);
+  font-size: 14px;
+  color: var(--muted);
 }
 .st-card {
-  margin-top: 18px;
-  padding: 20px 22px 22px;
+  margin-top: 20px;
+  padding: 24px 26px 26px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--card);
+  box-shadow: 0 1px 2px rgba(14, 27, 43, 0.05);
 }
 .st-card h2 {
-  margin: 0 0 14px;
-  font-size: 16px;
-  font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 18px;
+  font-size: 19px;
+  font-weight: 800;
   color: var(--ink);
 }
 .st-two {
   display: grid;
   grid-template-columns: 1.3fr 1fr;
-  gap: 18px;
+  gap: 20px;
   align-items: start;
 }
 .st-bars {
   display: flex;
   align-items: flex-end;
-  gap: 3px;
-  height: 160px;
+  gap: 4px;
+  height: 180px;
 }
 .st-bar {
   position: relative;
@@ -179,9 +189,9 @@
 .st-bar em {
   overflow: hidden;
   margin-top: 6px;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-style: normal;
-  color: var(--faint);
+  color: var(--muted);
   text-align: center;
   white-space: nowrap;
 }
@@ -191,14 +201,14 @@
 .st-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 15px;
 }
 .st-table th {
-  padding: 0 0 8px;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 12.5px;
-  font-weight: 600;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--line-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
   text-align: left;
 }
 .st-table th:last-child,
@@ -208,8 +218,8 @@
 }
 .st-table td {
   max-width: 0;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--bg);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
   overflow: hidden;
   color: var(--text);
   text-overflow: ellipsis;
@@ -221,9 +231,9 @@
   color: var(--ink);
 }
 .st-note {
-  margin-top: 18px;
-  font-size: 13px;
-  line-height: 1.7;
+  margin-top: 24px;
+  font-size: 14px;
+  line-height: 1.75;
   color: var(--muted);
 }
 .st-note code {
@@ -264,7 +274,7 @@ body:has(.admin) main {
   margin: 0;
   padding: 32px 30px 30px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--card);
   box-shadow: 0 1px 2px rgba(14, 27, 43, 0.04);
 }
@@ -306,18 +316,18 @@ body:has(.admin) main {
   gap: 4px;
   margin-bottom: 20px;
   padding: 4px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-2);
   border-radius: 999px;
-  background: var(--bg);
+  background: var(--card);
 }
 .adm-seg a,
 .adm-seg span {
   display: inline-flex;
   align-items: center;
-  height: 34px;
+  height: 36px;
   padding: 0 16px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--muted);
   transition: background 0.12s ease, color 0.12s ease;
@@ -326,9 +336,8 @@ body:has(.admin) main {
   color: var(--ink);
 }
 .adm-seg a.is-on {
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: 0 1px 2px rgba(14, 27, 43, 0.08);
+  background: var(--navy-700);
+  color: #fff;
 }
 .adm-seg--ghost {
   opacity: 0.5;
@@ -368,10 +377,9 @@ body:has(.admin) main {
 }
 /* 최근 들어온 사람(2026-12-10 오너) */
 .st-sub {
-  margin-left: 8px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--faint);
+  color: var(--muted);
 }
 .st-recent td {
   max-width: none;
@@ -395,8 +403,8 @@ body:has(.admin) main {
 .st-recent td small {
   display: block;
   overflow: hidden;
-  color: var(--faint);
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -451,20 +459,19 @@ body:has(.admin) main {
 /* 들어온 곳별 사람 수(2026-12-10 오너 "GPT 몇 명인지, 뭐가 몇 명인지") */
 .st-srcs {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 4px 28px;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .st-srcs li {
   display: grid;
-  grid-template-columns: 96px 1fr 52px 36px;
+  grid-template-columns: 150px minmax(0, 1fr) 72px 52px;
   align-items: center;
-  gap: 10px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--bg);
-  font-size: 14px;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
 }
 .st-src-k {
   overflow: hidden;
@@ -474,9 +481,9 @@ body:has(.admin) main {
   white-space: nowrap;
 }
 .st-src-bar {
-  height: 8px;
-  border-radius: 4px;
-  background: var(--bg);
+  height: 10px;
+  border-radius: 5px;
+  background: var(--bg, #eef1f4);
   overflow: hidden;
 }
 .st-src-bar i {
@@ -495,71 +502,76 @@ body:has(.admin) main {
   font-variant-numeric: tabular-nums;
 }
 .st-srcs small {
-  color: var(--faint);
-  font-size: 12.5px;
+  color: var(--muted);
+  font-size: 14px;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
 /* 오늘 칸(2026-12-10 오너 "오늘 데이터를 맨 위에 보기 좋게") — 기간과 상관없이 늘 오늘 */
 .st-today {
-  margin: 4px 0 26px;
-  padding: 22px 24px 18px;
+  margin: 0 0 24px;
+  padding: 26px 28px 8px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--card);
-  box-shadow: 0 1px 2px rgba(14, 27, 43, 0.04);
+  box-shadow: 0 1px 2px rgba(14, 27, 43, 0.05);
 }
 .st-today-h {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 }
 .st-today-h h2 {
+  display: inline-flex;
+  align-items: center;
   margin: 0;
-  font-size: 18px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--adm-accent-50);
+  color: var(--adm-accent);
+  font-size: 15px;
   font-weight: 800;
-  color: var(--ink);
 }
 .st-today-h span {
-  font-size: 13.5px;
-  color: var(--faint);
+  font-size: 14.5px;
+  color: var(--muted);
 }
 .st-today-nums {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
-  margin-top: 16px;
-  border-top: 1px solid var(--bg);
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
 }
 .st-today-nums > div {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 14px 18px 12px 0;
+  gap: 4px;
+  padding: 20px 24px 20px 0;
 }
 .st-today-nums > div + div {
-  padding-left: 18px;
-  border-left: 1px solid var(--bg);
+  padding-left: 28px;
+  border-left: 1px solid var(--line);
 }
 .st-today-nums span {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--text);
 }
 .st-today-nums b {
-  font-size: 34px;
+  font-size: 40px;
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 .st-today-nums small {
-  min-height: 18px;
-  font-size: 12.5px;
-  color: var(--faint);
+  min-height: 20px;
+  font-size: 14px;
+  color: var(--muted);
 }
 /* 막대에 마우스를 올리면 숫자(2026-12-10 오너 "그래프에 마우스 갖다 대면 숫자 뜨게") — 칸 전체가 닿는 자리 */
 .st-bar {
@@ -617,11 +629,6 @@ body:has(.admin) main {
 .st-bar:nth-last-child(-n + 3):focus-visible i::after {
   transform: translate(0, 0);
 }
-@media (max-width: 760px) {
-  .st-today-nums b {
-    font-size: 28px;
-  }
-}
 /* 막대 아래 글자 자리는 빈 칸이어도 같은 높이 — 막대 바닥이 한 줄에 서게 */
 .st-bar em {
   flex: none;
@@ -631,14 +638,14 @@ body:has(.admin) main {
 
 /* 오늘 들어온 곳 — 한 줄에 하나, 처음 본 쪽까지(2026-12-11 오너 "직접 들어옴은 어디로 · 리스트처럼 한 줄씩") */
 .st-entry {
-  padding-top: 12px;
-  border-top: 1px solid var(--bg);
+  padding: 18px 0 6px;
+  border-top: 1px solid var(--line);
 }
 .st-entry h3 {
   margin: 0 0 4px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--text);
 }
 .st-entry ul {
   margin: 0;
@@ -647,16 +654,19 @@ body:has(.admin) main {
 }
 .st-entry li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--bg);
+  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) 80px;
+  align-items: baseline;
+  column-gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
 }
 .st-entry li:last-child {
   border-bottom: 0;
 }
 .st-entry li > b {
-  font-size: 15px;
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 16px;
   font-weight: 700;
   color: var(--ink);
 }
@@ -668,22 +678,25 @@ body:has(.admin) main {
   border-radius: 6px;
   background: var(--navy-700);
   color: #fff;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   vertical-align: 2px;
 }
 .st-entry li > span {
-  font-size: 15px;
+  grid-column: 3;
+  grid-row: 1;
+  font-size: 17px;
   font-weight: 800;
-  color: var(--ink);
+  color: var(--adm-accent);
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .st-entry li > small {
-  grid-column: 1 / -1;
-  margin-top: 2px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--faint);
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text);
   word-break: keep-all;
 }
 .st-kpis--two {
@@ -745,7 +758,122 @@ body:has(.adm-dock):has(header.hd) .section.admin {
 body:has(header.hd) .admin .st-today {
   margin-top: 20px;
 }
-/* 넓은 화면에서 이름과 사람 수가 너무 멀어지지 않게 */
-.st-entry ul {
-  max-width: 720px;
+
+/* 화면 바탕·색(2026-12-11 오너 "너무 화이트 블랙만, 테두리·회색 글자 잘 안 보이고 글씨도 작다 · 여백·간격·줄 맞춰") —
+   바탕은 옅은 회색, 칸은 흰색+보이는 테두리, 사이트 색(덴탈·업종 청록 / 동물병원 초록 / 그 밖 남색)은 '오늘' 표시와 사람 수에만 */
+.section.admin {
+  --adm-accent: var(--teal-700, var(--teal, var(--navy-700)));
+  --adm-accent-50: var(--teal-50, var(--green-50, var(--bg)));
+  background: var(--bg);
+}
+body:has(.admin) main {
+  background: var(--bg);
+}
+@media (max-width: 640px) {
+  .st-entry li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .st-entry li > small {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 4px;
+  }
+  .st-entry li > span {
+    grid-column: 2;
+  }
+  .st-today {
+    padding: 22px 20px 6px;
+  }
+  .st-today-nums > div {
+    padding: 18px 16px 18px 0;
+  }
+  .st-today-nums > div + div {
+    padding-left: 18px;
+  }
+  .st-today-nums b {
+    font-size: 32px;
+  }
+  .st-card {
+    padding: 22px 20px;
+  }
+  .st-kpi {
+    padding: 18px 20px;
+  }
+  .st-kpi > b {
+    font-size: 26px;
+  }
+  .st-srcs li {
+    grid-template-columns: 92px 1fr 56px 40px;
+    gap: 10px;
+  }
+}
+
+/* 줄 맞춤(2026-12-11 오너 "여백·간격·행 열·줄 잘 맞춰") */
+.st-srcs li:last-child {
+  border-bottom: 0;
+}
+.st-srcs li.is-ai .st-src-k {
+  color: var(--ink);
+}
+/* 최근 들어온 사람 — 제목은 한 줄로, 열 사이 같은 간격 */
+.st-recent th {
+  white-space: nowrap;
+}
+.st-recent th,
+.st-recent td {
+  padding-right: 24px;
+}
+.st-recent th:last-child,
+.st-recent td:last-child {
+  padding-right: 0;
+}
+.st-recent td:nth-child(1) {
+  width: 120px;
+}
+/* 많이 본 쪽 — 사람이 읽는 이름 + 아래 작은 주소 */
+.st-pages td:first-child a {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+.st-pages td:first-child a:hover {
+  color: var(--adm-accent);
+  text-decoration: underline;
+}
+.st-pages td:first-child small {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+}
+.st-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+@media (max-width: 640px) {
+  .st-srcs li {
+    grid-template-columns: 96px minmax(0, 1fr) 56px 44px;
+    gap: 10px;
+  }
+  /* 좁은 화면은 표를 칸 안에서 옆으로 밀어 보게(글자가 한 자씩 꺾이지 않게) */
+  .st-recent {
+    min-width: 600px;
+  }
+  /* 기간 단추 넷이 한 줄에 */
+  .st-range {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .st-chip {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}
+/* 표 감싸개 — 칸 밖으로 넘치지 않고 그 안에서 옆으로 넘긴다 */
+.st-card .tbl-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
