@@ -55,6 +55,9 @@ function render(v) {
   const today = days[days.length - 1] || { visits: 0, views: 0, avgStay: 0, stayN: 0, mobile: 0, srcs: {} };
   const yesterday = days.length > 1 ? days[days.length - 2] : null;
   const maxVisit = Math.max(1, ...days.map((x) => x.visits));
+  // 날짜 글자는 몇 칸마다 하나 — 오늘부터 거꾸로 세어 오늘은 늘 보인다(2026-12-14 오너 모바일)
+  const dayStep = days.length <= 8 ? 1 : Math.ceil(days.length / 6);
+  const showDay = (i) => (days.length - 1 - i) % dayStep === 0;
   const srcs = Object.entries(all.srcs || {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const gpt = srcs.find(([k]) => k === '챗GPT') || ['챗GPT', 0];
   const rows = [gpt, ...srcs.filter(([k]) => k !== '챗GPT')];
@@ -104,8 +107,8 @@ function render(v) {
     h('div', { class: 'st-card' },
       h('h2', {}, '날짜별 방문'),
       h('div', { class: 'st-bars', role: 'img', 'aria-label': `${isAll ? '전체 기간' : `최근 ${range}일`} 날짜별 방문 수` },
-        days.map((x) => h('span', { class: 'st-bar', tabindex: '0', 'aria-label': `${dLabel(x.date)} 방문 ${x.visits}명` },
-          h('i', { style: `height:${barH(x.visits / maxVisit)}`, 'data-tip': `${dLabel(x.date)} · 방문 ${x.visits}명` }), h('em', {}, dLabel(x.date)))))),
+        days.map((x, i) => h('span', { class: 'st-bar', tabindex: '0', 'aria-label': `${dLabel(x.date)} 방문 ${x.visits}명` },
+          h('i', { style: `height:${barH(x.visits / maxVisit)}`, 'data-tip': `${dLabel(x.date)} · 방문 ${x.visits}명` }), h('em', {}, showDay(i) ? dLabel(x.date) : ''))))),
     h('div', { class: 'st-card' },
       h('h2', {}, '최근 들어온 사람 ', h('span', { class: 'st-sub' }, `${recent.length}건 · 오늘·어제`)),
       recent.length === 0 ? empty('아직 기록이 없습니다.') : h('div', { class: 'tbl-scroll' }, h('table', { class: 'st-table st-recent' },

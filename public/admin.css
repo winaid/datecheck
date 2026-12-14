@@ -195,9 +195,6 @@
   text-align: center;
   white-space: nowrap;
 }
-.st-bar:nth-child(even) em {
-  visibility: hidden;
-}
 .st-table {
   width: 100%;
   border-collapse: collapse;
@@ -245,9 +242,6 @@
 @media (max-width: 860px) {
   .st-two {
     grid-template-columns: 1fr;
-  }
-  .st-bar:nth-child(even) em {
-    display: none;
   }
 }
 
@@ -857,10 +851,6 @@ body:has(.admin) main {
     grid-template-columns: 96px minmax(0, 1fr) 56px 44px;
     gap: 10px;
   }
-  /* 좁은 화면은 표를 칸 안에서 옆으로 밀어 보게(글자가 한 자씩 꺾이지 않게) */
-  .st-recent {
-    min-width: 600px;
-  }
   /* 기간 단추 넷이 한 줄에 */
   .st-range {
     flex-wrap: nowrap;
@@ -876,4 +866,85 @@ body:has(.admin) main {
 .st-card .tbl-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+}
+
+/* 휴대폰 손봄(2026-12-14 오너 "모바일에서 이렇게 보인다") */
+/* 날짜 글자는 막대보다 넓어도 잘리지 않게 가운데로 넘친다(몇 칸마다 하나만 쓴다) */
+.st-bars .st-bar em {
+  display: flex;
+  justify-content: center;
+  overflow: visible;
+}
+@media (max-width: 640px) {
+  /* 최근 들어온 사람 — 표 대신 한 사람에 세 줄: 시각·들어온 곳 / 본 쪽 / 기기·머문 시간 */
+  .st-card .tbl-scroll {
+    overflow: visible;
+  }
+  .st-recent,
+  .st-recent tbody {
+    display: block;
+  }
+  .st-recent thead {
+    display: none;
+  }
+  .st-recent tr {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas: "time time src" "page page page" "dev stay .";
+    column-gap: 12px;
+    row-gap: 4px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .st-recent tr:last-child {
+    border-bottom: 0;
+  }
+  .st-recent td,
+  .st-recent td.num {
+    display: block;
+    width: auto;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .st-recent td:nth-child(1) {
+    grid-area: time;
+    width: auto;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .st-recent td:nth-child(2) {
+    grid-area: page;
+    width: auto;
+    max-width: none;
+  }
+  .st-recent td:nth-child(3) {
+    grid-area: dev;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .st-recent td:nth-child(4) {
+    grid-area: stay;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .st-recent td:nth-child(4)::before {
+    content: "머문 시간 ";
+  }
+  .st-recent td:nth-child(5) {
+    grid-area: src;
+    justify-self: end;
+    font-weight: 700;
+    color: var(--adm-accent);
+  }
+}
+/* 양 끝 날짜 글자는 안쪽으로 — 칸 밖으로 나가 잘리지 않게 */
+.st-bars .st-bar:first-child em {
+  justify-content: flex-start;
+}
+.st-bars .st-bar:last-child em {
+  justify-content: flex-end;
 }
